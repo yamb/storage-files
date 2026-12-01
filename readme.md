@@ -8,7 +8,7 @@ For GitHub Packages, route the `@yamb` scope to `https://npm.pkg.github.com` and
 
 ## Quick start
 
-Requires Node.js 26.13 or later and `yamb` 1.1.0 or later.
+Requires Node.js 26.13 or later and `yamb` 1.2.0 or later.
 
 ```bash
 pnpm add yamb yamb-storage-files
@@ -51,7 +51,7 @@ console.log(saved.text);
 | `bytes`    | Maximum UTF-8 bytes per complete file                             | `8388608`  |
 | `memory`   | Maximum total UTF-8 JSON bytes of metadata projections            | `33554432` |
 
-`memory` counts serialized query metadata. Bodies and queued inputs require additional memory. Core post limits also apply.
+`memory` counts serialized query metadata, including the slug. Bodies and queued inputs require additional memory. Core post limits also apply.
 
 ### File format
 
@@ -72,7 +72,7 @@ Only lowercase UUIDs are stored. For any other valid core ID, `find(id)` returns
 
 Use one owner per trusted local directory, with trusted parent directories. After a crash, confirm the previous owner has exited before removing a stale `.yamb.lock`. Coordinate external edits with the owner, then call `blog.sync()` before querying. A failed refresh keeps the previous index.
 
-The file I/O queue admits up to 64 active and waiting operations per owner. Further file I/O requests reject immediately. `find(id)` and `fetch(uri)` read the matching record. `count()` and `entries()` read the in-memory index directly, with `entries()` yielding `[id, uri]` pairs. Writes replace complete records and are atomic per file. Recheck storage before retrying an uncertain write. Concurrent changes can shorten a query page. Start a new iteration after reopening the adapter.
+The file I/O queue admits up to 64 active and waiting operations per owner. Further file I/O requests reject immediately. `find(id)` and `fetch(uri)` read the matching record. `count()`, `select()` and `entries()` read the in-memory index directly, with `entries()` yielding `[id, uri]` pairs. `select()` captures its rows when a traversal starts and reads no files. Writes replace complete records and are atomic per file. Recheck storage before retrying an uncertain write. Concurrent changes can shorten a query page. Start a new iteration after reopening the adapter.
 
 Core stores a version string as the `version` frontmatter key. Because the owner is the only writer and writes run one at a time, a conditional save, removal or fence compares the expected version with the indexed one inside the exclusive write slot and then commits through the usual temporary file and rename; `null` matches a file without a version. A mismatch reports `YAMB_POST_CONFLICT` for an existing post and `YAMB_POST_NOT_FOUND` otherwise. A fence rewrites the file with only the version changed and rejects with `YAMB_STORAGE_WRITE` when the file's metadata no longer matches the index. Files written before versions need no migration. Versions do not detect external edits; coordinate them and call `blog.sync()` as described above.
 

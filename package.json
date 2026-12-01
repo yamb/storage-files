@@ -1,6 +1,6 @@
 {
   "name": "yamb-storage-files",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Bounded single-writer Markdown file storage for Yamb",
   "keywords": [
     "blog",
@@ -49,10 +49,10 @@
   "devDependencies": {
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
-    "yamb": "1.1.0"
+    "yamb": "1.2.0"
   },
   "peerDependencies": {
-    "yamb": "^1.1.0"
+    "yamb": "^1.2.0"
   },
   "devEngines": {
     "runtime": {
