@@ -199,8 +199,8 @@ importers:
         specifier: 1.95.0
         version: 1.95.0
       yamb:
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.2.0
+        version: 1.2.0
 
 packages:
 
@@ -613,8 +613,8 @@ packages:
     resolution: {integrity: sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ==}
     engines: {node: ^20.0.0 || >=22.0.0}
 
-  yamb@1.1.0:
-    resolution: {integrity: sha512-yhlXOHSy8bAzwIIhxb4akg3pXj3aSGHFGd4j2/L9tmpfvvIgiObSRGKxYJVg/PZ5GMTlKEFyKuOyqGJchRl4IQ==}
+  yamb@1.2.0:
+    resolution: {integrity: sha512-veAUNdvWRSgxPWsu6fF9jmR2rJggjxMlKkFa64NmFtl7Gs7Z3L+eVTX9ch8JcBS39v/TzZhF6XCIVRumS33QDg==}
     engines: {node: '>=26.13.0'}
 
   zod@4.6.7:
@@ -786,7 +786,7 @@ snapshots:
 
   tinypool@2.2.0: {}
 
-  yamb@1.1.0:
+  yamb@1.2.0:
     dependencies:
       zod: 4.6.7
 
