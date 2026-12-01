@@ -1,7 +1,14 @@
 import { z } from 'zod';
 
 import { QueryValidationError } from '#core/errors';
-import { QuerySchema, OptionsSchema, InstantSchema, UriSchema, encodeInstant } from '#core/schemas';
+import {
+  FieldsSchema,
+  QuerySchema,
+  OptionsSchema,
+  InstantSchema,
+  UriSchema,
+  encodeInstant
+} from '#core/schemas';
 
 const CursorSchema = z.strictObject({ publishedAt: InstantSchema, uri: UriSchema });
 const FilterSchema = QuerySchema.extend({ cursor: CursorSchema.optional() });
@@ -27,6 +34,22 @@ export function query(input = {}, options = {}) {
   }
 }
 
+export function parseFields(input) {
+  const result = FieldsSchema.safeParse(input);
+
+  if (!result.success) {
+    throw new QueryValidationError('invalid storage fields', { cause: result.error });
+  }
+
+  return result.data;
+}
+
+export function pick(meta, fields) {
+  return Object.fromEntries(
+    fields.map((field) => [field, meta[field]]).filter(([, value]) => value !== undefined)
+  );
+}
+
 export function project(raw) {
   const scalars = [];
   const present = [];
@@ -42,6 +65,7 @@ export function project(raw) {
   return {
     id: raw.id,
     uri: raw.uri,
+    slug: raw.slug,
     title: raw.title,
     status: raw.status,
     tags: [...raw.tags],
@@ -78,6 +102,12 @@ export function matches(meta, filter, defaults, order = '-publishedAt') {
   }
 
   if (filter.tags?.some((tag) => !meta.tags.includes(tag))) {
+    return false;
+  }
+  if (filter.any && !filter.any.some((tag) => meta.tags.includes(tag))) {
+    return false;
+  }
+  if (filter.ids && !filter.ids.includes(meta.id)) {
     return false;
   }
   if (filter.before && (meta.publishedAt == null || meta.publishedAt >= filter.before)) {

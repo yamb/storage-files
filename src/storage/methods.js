@@ -13,7 +13,7 @@ import {
 import { IdSchema, UriSchema, VersionSchema } from '#core/schemas';
 
 import { capture, encode, inspect, read, write, uuid } from '../file.js';
-import { matches, project, query, select, size } from '../query.js';
+import { matches, parseFields, pick, project, query, select, size } from '../query.js';
 import { classify, enqueue, getState, ready } from './internal.js';
 
 function file(state, id) {
@@ -285,6 +285,33 @@ export async function count(storage, input = {}, options = {}) {
   }
 
   return total;
+}
+
+export function rows(storage, input, names, options = {}) {
+  const state = getState(storage);
+  ready(state);
+
+  const { filter, page } = query(input, options);
+  const fields = parseFields(names);
+  const { signal } = page;
+  signal?.throwIfAborted();
+  const { generation } = state;
+
+  return {
+    async *[Symbol.asyncIterator]() {
+      ready(state, generation);
+      signal?.throwIfAborted();
+      const selected = select(state.index, filter, page, state.defaults).map((id) =>
+        pick(state.index.get(id), fields)
+      );
+
+      for (const row of selected) {
+        ready(state, generation);
+        signal?.throwIfAborted();
+        yield row;
+      }
+    }
+  };
 }
 
 export function entries(storage, options = {}) {
